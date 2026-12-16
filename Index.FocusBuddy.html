@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Buddy - My ADHD Workspace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-pastel: #fdfcf0;
+            --pink-soft: #ffdde1;
+            --pink-dark: #ee9ca7;
+            --blue-soft: #a1c4fd;
+            --purple-soft: #d4fc79;
+            --mint: #96e6a1;
+            --text: #5a5a5a;
+            --white: #ffffff;
+            --accent: #ff8fa3;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-pastel);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        body.protanopia-mode {
+            filter: url(#protanopia-filter);
+        }
+
+        body.tritanopia-mode {
+            filter: url(#tritanopia-filter);
+        }
+
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 350px 1fr 300px;
+            gap: 20px;
+        }
+
+        @media (max-width: 1000px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .glass-card {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(238, 156, 167, 0.15);
+            border: 2px solid var(--pink-soft);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ── Sidebar column ── */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Timer Styles */
+        .timer-section {
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 20px 0;
+            background: var(--bg-pastel);
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 5px dashed var(--pink-dark);
+        }
+
+        .timer-display.break-mode {
+            border-color: var(--mint);
+            color: var(--mint);
+        }
+
+        .timer-controls button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .timer-controls button:hover {
+            transform: scale(1.05);
+            background: var(--pink-dark);
+        }
+
+        .timer-adjust {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .adjust-btn {
+            background: var(--pink-soft);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .lock-container {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .lock-container input {
+            cursor: pointer;
+        }
+
+        /* Task List Styles */
+        .task-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid var(--blue-soft);
+            outline: none;
+        }
+
+        .add-btn {
+            background: var(--blue-soft);
+            border: none;
+            border-radius: 12px;
+            width: 45px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-pastel);
+            margin-bottom: 10px;
+            border-radius: 15px;
+            gap: 10px;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .task-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--mint);
+        }
+
+        .priority-tag {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .priority-urgent  { background: #ffe5e5; color: #d00000; border: 1px solid #ffcccc; }
+        .priority-normal  { background: #fff9e5; color: #b28900; border: 1px solid #ffedcc; }
+        .priority-whenever{ background: #e5f9e5; color: #008000; border: 1px solid #ccffcc; }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        /* Calendar Styles */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            text-align: center;
+        }
+
+        .calendar-day {
+            font-size: 0.8rem;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--bg-pastel);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .calendar-header {
+            font-weight: 700;
+            color: var(--blue-soft);
+            margin-bottom: 10px;
+        }
+
+        .today {
+            background: var(--accent) !important;
+            color: white;
+        }
+
+        .calendar-sticker {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 0.7rem;
+            pointer-events: none;
+        }
+
+        .sticker-palette {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+            border-top: 1px dashed var(--pink-soft);
+        }
+        .palette-item {
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 5px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+        .palette-item.selected {
+            background: var(--pink-soft);
+            transform: scale(1.2);
+        }
+
+        /* Mood Tracker Styles */
+        .mood-container {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 10px;
+        }
+        .mood-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+        .mood-btn.active {
+            background: var(--pink-soft);
+            transform: scale(1.2);
+        }
+        
+        .sync-btn {
+            background: #4285F4 !important;
+            color: white !important;
+            font-size: 0.7rem !important;
+            padding: 5px 10px !important;
+        }
+
+        /* Schedule Styles */
+        .schedule-item {
+            border-left: 4px solid var(--blue-soft);
+            padding-left: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .schedule-time {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--pink-dark);
+        }
+
+        .schedule-task {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .motivation-quote {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-style: italic;
+            color: var(--pink-dark);
+            margin-top: 10px;
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .ctrl-btn {
+            background: var(--white);
+            border: 2px solid var(--pink-soft);
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .ctrl-btn:hover {
+            background: var(--pink-dark);
+            color: white;
+            border-color: var(--pink-dark);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Motivational Header -->
+    <div class="motivation-quote" id="motivationQuoteText">
+        "You're doing great! Let's take it one small step at a time. 🌸"
+    </div>
+
+    <!-- Global Controls -->
+    <div class="controls">
+        <select id="colorblindSelect" class="ctrl-btn" onchange="setColorblindMode(this.value)"></select>
+        <button id="langEnBtn" class="ctrl-btn" onclick="setLanguage('en')">EN</button>
+        <button id="langThBtn" class="ctrl-btn" onclick="setLanguage('th')">TH</button>
+    </div>
+
+    <!-- Left Column: Focus & Timer -->
+    <div class="glass-card timer-section">
+        <h2>⏱️ Focus Mode</h2>
+        <div class="timer-adjust">
+            <button class="adjust-btn" onclick="adjustTime(-5)">-</button>
+            <p><span id="durationDisplay">25</span> <span id="minutesUnit">mins</span></p>
+            <button class="adjust-btn" onclick="adjustTime(5)">+</button>
+        </div>
+        <div class="timer-display" id="timer">25:00</div>
+        <div class="timer-controls">
+            <button id="startStopBtn" onclick="toggleTimer()">Start Focus</button>
+            <button id="resetBtn" onclick="resetTimer()" style="background: var(--blue-soft);">Reset</button>
+        </div>
+
+        <div class="lock-container" id="focusLockContainer">
+            <input type="checkbox" id="focusLock">
+            <label for="focusLock">🔒 Enable Deep Focus Lock</label>
+        </div>
+
+        <p id="focusTip" style="font-size: 0.8rem; margin-top: 20px; opacity: 0.7;">
+            Focus for 25 mins, then take a cute 5 min break!
+        </p>
+    </div>
+
+    <!-- Middle Column: To-Do List -->
+    <div class="glass-card">
+        <h2 id="questHeader">📝 My Quests</h2>
+        <div class="task-input-group">
+            <input type="text" id="taskInput" placeholder="What's our mission?">
+            <select id="taskPriority" style="padding: 10px; border-radius: 12px; border: 2px solid var(--blue-soft); outline: none; background: white; cursor: pointer; font-size: 0.8rem;">
+                <option value="urgent">🔴 Urgent</option>
+                <option value="normal" selected>🟡 Normal</option>
+                <option value="whenever">🟢 Whenever</option>
+            </select>
+            <button class="add-btn" onclick="addTask()">+</button>
+        </div>
+        <ul class="task-list" id="taskList"></ul>
+    </div>
+
+    <!-- Right Column: Sidebar -->
+    <div class="sidebar">
+        <!-- Mood Tracker -->
+        <div class="glass-card">
+            <h2 id="moodHeader">🎭 Mood Tracker</h2>
+            <div style="font-size: 0.8rem; margin-bottom: 10px;" id="moodMorningLabel">Morning</div>
+            <div class="mood-container" id="morningMoods">
+                <span class="mood-btn" onclick="setMood('morning', '😴')">😴</span>
+                <span class="mood-btn" onclick="setMood('morning', '😐')">😐</span>
+                <span class="mood-btn" onclick="setMood('morning', '😊')">😊</span>
+                <span class="mood-btn" onclick="setMood('morning', '🔥')">🔥</span>
+            </div>
+            <div style="font-size: 0.8rem; margin: 15px 0 10px;" id="moodEveningLabel">Evening</div>
+            <div class="mood-container" id="eveningMoods">
+                <span class="mood-btn" onclick="setMood('evening', '😴')">😴</span>
+                <span class="mood-btn" onclick="setMood('evening', '😐')">😐</span>
+                <span class="mood-btn" onclick="setMood('evening', '😊')">😊</span>
+                <span class="mood-btn" onclick="setMood('evening', '🔥')">🔥</span>
+            </div>
+            <div style="font-size: 0.8rem; margin: 15px 0 5px;" id="reflectionLabel">Daily Reflection</div>
+            <textarea id="moodReflection" placeholder="Why did I feel this way?"
+                style="width: 100%; border-radius: 12px; border: 2px solid var(--pink-soft); padding: 10px; font-size: 0.85rem; resize: none; outline: none; background: var(--bg-pastel); color: var(--text);"
+                rows="2" oninput="saveReflection()"></textarea>
+        </div>
+
+        <!-- Calendar -->
+        <div class="glass-card">
+            <h2>📅 <span id="monthYear"></span></h2>
+            <div class="calendar-grid" id="calendar"></div>
+            <div class="sticker-palette" id="stickerPalette"></div>
+        </div>
+
+        <!-- Today's Wins -->
+        <div class="glass-card">
+            <h2>🏆 Today's Wins</h2>
+            <p id="smashedThroughText" style="font-size: 0.8rem;">You've smashed through:</p>
+            <div style="font-size: 1.5rem; font-weight: 700; color: var(--accent); text-align: center; margin: 10px 0;">
+                <span id="focusCount">0</span> <span id="sessionsUnit">Sessions</span>
+            </div>
+            <button id="exportBtn" class="ctrl-btn" style="width:100%; margin-top:10px; border-color: var(--blue-soft);" onclick="exportHistory()"></button>
+        </div>
+
+        <!-- Daily Flow -->
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 id="flowHeader" style="margin: 0;">⏰ Daily Flow</h2>
+                <button id="syncCalBtn" class="ctrl-btn sync-btn" onclick="handleAuthClick()">🔄 Sync Google</button>
+            </div>
+            <div id="scheduleList"></div>
+            <div class="task-input-group" style="margin-top: 15px; flex-direction: column; gap: 5px;">
+                <div style="display: flex; gap: 5px; width: 100%;">
+                    <input type="time" id="routineTime" style="padding: 8px; border-radius: 10px; border: 2px solid var(--blue-soft); outline: none; font-family: inherit;">
+                    <input type="text" id="routineTask" placeholder="Plan activity..." style="flex: 1;">
+                    <button class="add-btn" onclick="addRoutine()" style="width: 40px; font-size: 1.2rem;">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SVG Filters for Colorblindness -->
+<svg style="display: none;">
+  <defs>
+    <filter id="protanopia-filter">
+      <feColorMatrix type="matrix" values="0.567, 0.433, 0, 0, 0, 0.558, 0.442, 0, 0, 0, 0, 0.242, 0.758, 0, 0, 0, 0, 0, 1, 0"/>
+    </filter>
+    <filter id="tritanopia-filter">
+      <feColorMatrix type="matrix" values="0.95, 0.05, 0, 0, 0, 0, 0.433, 0.567, 0, 0, 0, 0.475, 0.525, 0, 0, 0, 0, 0, 1, 0"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- Google API Scripts -->
+<script async defer src="https://apis.google.com/js/api.js" onload="gapiLoaded()"></script>
+<script async defer src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+
+<script>
+    /* ── State ── */
+    let defaultMinutes = 25;
+    let timeLeft = defaultMinutes * 60;
+    let timerId = null;
+    let isRunning = false;
+    let colorblindState = 0;
+    let isBreakMode = false;
+    let breakMinutes = 5;
+    let currentLang = 'en';
+    const stickerList = ['🌸', '✨', '⭐', '🎈', '🍭', '🎀', '🦋', '🐾', '✅', '🌙'];
+    let selectedSticker = stickerList[0];
+
+    /* ── Google Calendar Sync Logic ── */
+    // TODO: Replace with your actual credentials from Google Cloud Console
+    const CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+    const API_KEY = 'YOUR_API_KEY';
+    const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest';
+    const SCOPES = 'https://www.googleapis.com/auth/calendar.readonly';
+
+    let gapiInited = false;
+    let gisInited = false;
+    let tokenClient;
+
+    function gapiLoaded() {
+        gapi.load('client', async () => {
+            await gapi.client.init({
+                apiKey: API_KEY,
+                discoveryDocs: [DISCOVERY_DOC],
+            });
+            gapiInited = true;
+        });
+    }
+
+    function gisLoaded() {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: CLIENT_ID,
+            scope: SCOPES,
+            callback: '', // defined later
+        });
+        gisInited = true;
+    }
+
+    function handleAuthClick() {
+        tokenClient.callback = async (resp) => {
+            if (resp.error !== undefined) throw (resp);
+            await listUpcomingEvents();
+        };
+
+        if (gapi.client.getToken() === null) {
+            tokenClient.requestAccessToken({prompt: 'consent'});
+        } else {
+            tokenClient.requestAccessToken({prompt: ''});
+        }
+    }
+
+    async function listUpcomingEvents() {
+        let response;
+        try {
+            const request = {
+                'calendarId': 'primary',
+                'timeMin': (new Date()).toISOString(),
+                'showDeleted': false,
+                'singleEvents': true,
+                'maxResults': 10,
+                'orderBy': 'startTime',
+            };
+            response = await gapi.client.calendar.events.list(request);
+        } catch (err) {
+            console.error(err);
+            return;
+        }
+
+        const events = response.result.items;
+        if (!events || events.length == 0) return;
+
+        // Map Google events to our routine format
+        const googleRoutines = events.map(event => {
+            const start = event.start.dateTime || event.start.date;
+            const date = new Date(start);
+            // Only sync events for today
+            if (date.toDateString() !== new Date().toDateString()) return null;
+            
+            return {
+                time: date.toTimeString().substring(0, 5),
+                task: `📌 ${event.summary}`,
+                isExternal: true
+            };
+        }).filter(e => e !== null);
+
+        mergeExternalRoutines(googleRoutines);
+    }
+
+    function mergeExternalRoutines(externalItems) {
+        const localRoutines = loadRoutines();
+        // Filter out old external items to avoid duplicates
+        const filteredLocal = localRoutines.filter(r => !r.isExternal);
+        const merged = [...filteredLocal, ...externalItems];
+        localStorage.setItem('focusBuddyRoutines', JSON.stringify(merged));
+        renderSchedule();
+    }
+
+    /* ── Timer ── */
+    function adjustTime(mins) {
+        if (isRunning) return;
+        if (isBreakMode) {
+            breakMinutes = Math.max(1, Math.min(60, breakMinutes + mins));
+            timeLeft = breakMinutes * 60;
+        } else {
+            defaultMinutes = Math.max(5, Math.min(120, defaultMinutes + mins));
+            timeLeft = defaultMinutes * 60;
+        }
+        updateUIForLanguage();
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer').textContent =
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function toggleTimer() {
+        const btn = document.getElementById('startStopBtn');
+        const lockEnabled = document.getElementById('focusLock').checked;
+        const resetBtn = document.getElementById('resetBtn');
+        const t = translations[currentLang];
+
+        if (isRunning) {
+            clearInterval(timerId);
+            btn.textContent = isBreakMode ? t.startBreak : t.startFocus;
+            isRunning = false;
+            resetBtn.disabled = false;
+            resetBtn.style.opacity = '1';
+        } else {
+            if (lockEnabled) {
+                resetBtn.disabled = true;
+                resetBtn.style.opacity = '0.5';
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
+            }
+            isRunning = true;
+            btn.textContent = t.pause;
+            timerId = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerId);
+                    if (document.fullscreenElement) document.exitFullscreen();
+                    playSuccessSound();
+                    if (!isBreakMode) {
+                        recordFocusSession();
+                        isBreakMode = true;
+                        timeLeft = breakMinutes * 60;
+                        alert(t.timeForBreak);
+                    } else {
+                        isBreakMode = false;
+                        timeLeft = defaultMinutes * 60;
+                        alert(t.focusReady);
+                    }
+                    isRunning = false;
+                    resetBtn.disabled = false;
+                    resetBtn.style.opacity = '1';
+                    updateUIForLanguage();
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerId);
+        isRunning = false;
+        isBreakMode = false;
+        timeLeft = defaultMinutes * 60;
+        const resetBtn = document.getElementById('resetBtn');
+        resetBtn.disabled = false;
+        resetBtn.style.opacity = '1';
+        updateUIForLanguage();
+        updateTimerDisplay();
+    }
+
+    /* ── Audio ── */
+    function playSuccessSound() {
+        const context = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = context.createOscillator();
+        const g = context.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, context.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1046.50, context.currentTime + 0.4);
+        g.gain.setValueAtTime(0.15, context.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.4);
+        osc.connect(g);
+        g.connect(context.destination);
+        osc.start();
+        osc.stop(context.currentTime + 0.4);
+    }
+
+    /* ── History ── */
+    function recordFocusSession() {
+        const today = new Date().toDateString();
+        let history = JSON.parse(localStorage.getItem('focusBuddyHistory') || '{}');
+        history[today] = (history[today] || 0) + 1;
+        localStorage.setItem('focusBuddyHistory', JSON.stringify(history));
+        updateHistoryDisplay();
+    }
+
+    function exportHistory() {
+        const history = localStorage.getItem('focusBuddyHistory') || '{}';
+        const blob = new Blob([history], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `focus-buddy-history-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function updateHistoryDisplay() {
+        const today = new Date().toDateString();
+        const history = JSON.parse(localStorage.getItem('focusBuddyHistory') || '{}');
+        document.getElementById('focusCount').textContent = history[today] || 0;
+    }
+
+    /* ── Tasks ── */
+    function saveTasks() {
+        const items = document.querySelectorAll('#taskList .task-item');
+        const tasks = [];
+        items.forEach(li => {
+            tasks.push({
+                text: li.querySelector('.task-text').textContent,
+                priority: li.dataset.priority,
+                completed: li.querySelector('input[type="checkbox"]').checked
+            });
+        });
+        localStorage.setItem('focusBuddyTasks', JSON.stringify(tasks));
+    }
+
+    function createTaskElement(text, priority, completed) {
+        const t = translations[currentLang];
+        const priorityLabels = { urgent: t.urgent, normal: t.normal, whenever: t.whenever };
+        const label = priorityLabels[priority] || t.normal;
+
+        const li = document.createElement('li');
+        li.className = 'task-item';
+        li.dataset.priority = priority;
+        li.innerHTML = `
+            <input type="checkbox" ${completed ? 'checked' : ''}>
+            <span class="priority-tag priority-${priority}">${label}</span>
+            <span class="task-text ${completed ? 'completed' : ''}">${text}</span>
+            <button class="delete-btn" style="margin-left:auto; border:none; background:none; cursor:pointer;">❌</button>
+        `;
+        li.querySelector('input[type="checkbox"]').addEventListener('change', function () {
+            li.querySelector('.task-text').classList.toggle('completed', this.checked);
+            saveTasks();
+        });
+        li.querySelector('.delete-btn').addEventListener('click', function () {
+            li.remove();
+            saveTasks();
+        });
+        return li;
+    }
+
+    function renderTasks() {
+        const saved = JSON.parse(localStorage.getItem('focusBuddyTasks') || '[]');
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        saved.forEach(({ text, priority, completed }) => {
+            list.appendChild(createTaskElement(text, priority, completed));
+        });
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        const prioritySelect = document.getElementById('taskPriority');
+        const text = input.value.trim();
+        if (text === '') return;
+        document.getElementById('taskList').appendChild(createTaskElement(text, prioritySelect.value, false));
+        input.value = '';
+        saveTasks();
+    }
+
+    document.getElementById('taskInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addTask();
+    });
+
+    /* ── Colorblind Mode ── */
+    function setColorblindMode(value) {
+        colorblindState = parseInt(value);
+        document.body.classList.remove('protanopia-mode', 'tritanopia-mode');
+        if (colorblindState === 1) document.body.classList.add('protanopia-mode');
+        else if (colorblindState === 2) document.body.classList.add('tritanopia-mode');
+    }
+
+    /* ── Translations ── */
+    const translations = {
+        en: {
+            motivationQuote: "You're doing great! Let's take it one small step at a time. 🌸",
+            focusMode: "⏱️ Focus Mode",
+            breakMode: "🍃 Break Mode",
+            minutesUnit: "mins",
+            startFocus: "Start Focus",
+            startBreak: "Start Break",
+            pause: "Pause",
+            reset: "Reset",
+            enableDeepFocusLock: "🔒 Enable Deep Focus Lock",
+            focusTip: "Focus for 25 mins, then take a cute 5 min break!",
+            myQuests: "📝 My Quests",
+            taskInputPlaceholder: "What's our mission?",
+            todaysWins: "🏆 Today's Wins",
+            smashedThrough: "You've smashed through:",
+            sessions: "Sessions",
+            dailyFlow: "⏰ Daily Flow",
+            morningHydration: "Morning Hydration 💧",
+            deepWorkSession: "Deep Work Session 🧠",
+            yummyLunchBreak: "Yummy Lunch Break 🍱",
+            quickMovement: "Quick Movement/Stretch 💃",
+            timeForBreak: "Time for a break! You did so well! ✨",
+            focusReady: "Break's over! Ready to focus? 💪",
+            confirmLeave: "Focus Buddy: Are you sure you want to leave your focus session?",
+            protanopiaMode: "👁️ Protanopia Mode",
+            tritanopiaMode: "👁️ Tritanopia Mode",
+            standardMode: "🌈 Standard Mode",
+            exportData: "📥 Export History",
+            moodTitle: "🎭 Mood Tracker",
+            morning: "Morning",
+            evening: "Evening",
+            reflectionLabel: "Daily Reflection",
+            reflectionPlaceholder: "Why did I feel this way?",
+            urgent: "🔴 Urgent",
+            normal: "🟡 Normal",
+            whenever: "🟢 Whenever",
+            routinePlaceholder: "Plan an activity..."
+        },
+        th: {
+            motivationQuote: "เก่งมากเลย! มาพยายามไปด้วยกันทีละนิดนะคนเก่ง 🌸",
+            focusMode: "⏱️ ช่วงเวลาตั้งใจ",
+            breakMode: "🍃 ช่วงเวลาพักผ่อน",
+            minutesUnit: "นาที",
+            startFocus: "เริ่มตั้งใจ",
+            startBreak: "เริ่มพักผ่อน",
+            pause: "หยุดชั่วคราว",
+            reset: "รีเซ็ต",
+            enableDeepFocusLock: "🔒 ล็อกโหมดสมาธิขั้นสุด",
+            focusTip: "โฟกัส 25 นาที แล้วพักน่ารักๆ 5 นาทีนะ!",
+            myQuests: "📝 ภารกิจตัวน้อย",
+            taskInputPlaceholder: "วันนี้จะทำอะไรดีนะ?",
+            todaysWins: "🏆 ความภูมิใจของวันนี้",
+            smashedThrough: "พิชิตเป้าหมายไปแล้ว:",
+            sessions: "รอบ",
+            dailyFlow: "⏰ กิจวัตรประจำวัน",
+            morningHydration: "จิบน้ำเติมพลังยามเช้า 💧",
+            deepWorkSession: "ช่วงลุยงานใช้สมาธิ 🧠",
+            yummyLunchBreak: "พักเที่ยงแสนอร่อย 🍱",
+            quickMovement: "ยืดเส้นยืดสายสักหน่อย 💃",
+            timeForBreak: "ได้เวลาพักแล้ว! เก่งที่สุดเลย! ✨",
+            focusReady: "หมดเวลาพักแล้ว! พร้อมลุยต่อหรือยัง? 💪",
+            confirmLeave: "Focus Buddy: แน่ใจเหรอว่าจะหยุดตอนนี้? อีกนิดเดียวก็จะสำเร็จแล้วนะ!",
+            protanopiaMode: "👁️ ตาบอดสีแดง (Protanopia)",
+            tritanopiaMode: "👁️ ตาบอดสีน้ำเงิน (Tritanopia)",
+            standardMode: "🌈 โหมดปกติ",
+            exportData: "📥 ส่งออกประวัติ",
+            moodTitle: "🎭 บันทึกอารมณ์",
+            morning: "ช่วงเช้า",
+            evening: "ช่วงเย็น",
+            reflectionLabel: "บันทึกความรู้สึก",
+            reflectionPlaceholder: "ทำไมวันนี้ถึงรู้สึกแบบนี้นะ?",
+            urgent: "🔴 เร่งด่วน",
+            normal: "🟡 ปกติ",
+            whenever: "🟢 เมื่อไหร่ก็ได้",
+            routinePlaceholder: "วางแผนกิจกรรม..."
+        }
+    };
+
+    /* ── UI Update ── */
+    function updateUIForLanguage() {
+        const t = translations[currentLang];
+
+        document.getElementById('motivationQuoteText').textContent = t.motivationQuote;
+        document.querySelector('.timer-section h2').textContent = isBreakMode ? t.breakMode : t.focusMode;
+        document.getElementById('minutesUnit').textContent = t.minutesUnit;
+        document.getElementById('startStopBtn').textContent = isRunning ? t.pause : (isBreakMode ? t.startBreak : t.startFocus);
+        document.getElementById('resetBtn').textContent = t.reset;
+        document.querySelector('label[for="focusLock"]').textContent = t.enableDeepFocusLock;
+        document.getElementById('focusTip').textContent = t.focusTip;
+        document.getElementById('questHeader').textContent = t.myQuests;
+        document.getElementById('taskInput').placeholder = t.taskInputPlaceholder;
+        document.getElementById('smashedThroughText').textContent = t.smashedThrough;
+        document.getElementById('sessionsUnit').textContent = t.sessions;
+        document.getElementById('flowHeader').textContent = t.dailyFlow;
+        document.getElementById('exportBtn').textContent = t.exportData;
+        document.getElementById('moodHeader').textContent = t.moodTitle;
+        document.getElementById('moodMorningLabel').textContent = t.morning;
+        document.getElementById('moodEveningLabel').textContent = t.evening;
+        document.getElementById('reflectionLabel').textContent = t.reflectionLabel;
+        document.getElementById('moodReflection').placeholder = t.reflectionPlaceholder;
+        document.getElementById('routineTask').placeholder = t.routinePlaceholder;
+        document.getElementById('durationDisplay').textContent = isBreakMode ? breakMinutes : defaultMinutes;
+
+        const timerDisplay = document.getElementById('timer');
+        timerDisplay.classList.toggle('break-mode', isBreakMode);
+
+        const prioritySelect = document.getElementById('taskPriority');
+        if (prioritySelect) {
+            prioritySelect.options[0].text = t.urgent;
+            prioritySelect.options[1].text = t.normal;
+            prioritySelect.options[2].text = t.whenever;
+        }
+
+        /* Today's Wins label */
+        const winsCard = document.querySelector('.sidebar .glass-card:nth-child(3) h2');
+        if (winsCard) winsCard.textContent = t.todaysWins;
+
+        const select = document.getElementById('colorblindSelect');
+        if (select) {
+            select.innerHTML = `
+                <option value="0" ${colorblindState === 0 ? 'selected' : ''}>${t.standardMode}</option>
+                <option value="1" ${colorblindState === 1 ? 'selected' : ''}>${t.protanopiaMode}</option>
+                <option value="2" ${colorblindState === 2 ? 'selected' : ''}>${t.tritanopiaMode}</option>
+            `;
+        }
+
+        window.onbeforeunload = function () {
+            const lockEnabled = document.getElementById('focusLock').checked;
+            if (isRunning && lockEnabled) return t.confirmLeave;
+        };
+
+        renderTasks();
+        renderSchedule();
+    }
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        updateUIForLanguage();
+        generateCalendar();
+    }
+
+    /* ── Sticker Palette ── */
+    function initPalette() {
+        const palette = document.getElementById('stickerPalette');
+        palette.innerHTML = '';
+        stickerList.forEach(s => {
+            const span = document.createElement('span');
+            span.className = 'palette-item' + (s === selectedSticker ? ' selected' : '');
+            span.textContent = s;
+            span.onclick = () => { selectedSticker = s; initPalette(); };
+            palette.appendChild(span);
+        });
+    }
+
+    function handleDayClick(year, month, day) {
+        const dateKey = `sticker_${year}_${month}_${day}`;
+        let stickerData = JSON.parse(localStorage.getItem('calendarStickers') || '{}');
+        if (stickerData[dateKey] === selectedSticker) {
+            delete stickerData[dateKey];
+        } else {
+            stickerData[dateKey] = selectedSticker;
+        }
+        localStorage.setItem('calendarStickers', JSON.stringify(stickerData));
+        generateCalendar();
+    }
+
+    /* ── Mood Tracker ── */
+    function setMood(timeOfDay, emoji) {
+        const today = new Date().toDateString();
+        let moods = JSON.parse(localStorage.getItem('focusBuddyMoods') || '{}');
+        if (!moods[today]) moods[today] = {};
+        moods[today][timeOfDay] = emoji;
+        localStorage.setItem('focusBuddyMoods', JSON.stringify(moods));
+        updateMoodDisplay();
+    }
+
+    function saveReflection() {
+        const today = new Date().toDateString();
+        const text = document.getElementById('moodReflection').value;
+        let moods = JSON.parse(localStorage.getItem('focusBuddyMoods') || '{}');
+        if (!moods[today]) moods[today] = {};
+        moods[today].reflection = text;
+        localStorage.setItem('focusBuddyMoods', JSON.stringify(moods));
+    }
+
+    function updateMoodDisplay() {
+        const today = new Date().toDateString();
+        const moods = JSON.parse(localStorage.getItem('focusBuddyMoods') || '{}');
+        const todayMoods = moods[today] || {};
+        ['morning', 'evening'].forEach(time => {
+            const container = document.getElementById(`${time}Moods`);
+            container.querySelectorAll('.mood-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent === todayMoods[time]);
+            });
+        });
+        document.getElementById('moodReflection').value = todayMoods.reflection || '';
+    }
+
+    /* ── Routine / Schedule ── */
+    function getDefaultRoutines() {
+        const t = translations[currentLang];
+        return [
+            { time: '09:00', task: t.morningHydration },
+            { time: '10:30', task: t.deepWorkSession },
+            { time: '12:00', task: t.yummyLunchBreak },
+            { time: '14:00', task: t.quickMovement }
+        ];
+    }
+
+    function loadRoutines() {
+        const saved = localStorage.getItem('focusBuddyRoutines');
+        return saved ? JSON.parse(saved) : getDefaultRoutines();
+    }
+
+    function renderSchedule() {
+        const scheduleList = document.getElementById('scheduleList');
+        const routines = loadRoutines().sort((a, b) => a.time.localeCompare(b.time));
+
+        scheduleList.innerHTML = '';
+        routines.forEach((item, index) => {
+            const [h, m] = item.time.split(':');
+            let hours = parseInt(h);
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const displayTime = `${hours}:${m} ${ampm}`;
+
+            const div = document.createElement('div');
+            div.className = 'schedule-item';
+            const colors = ['var(--blue-soft)', 'var(--pink-dark)', 'var(--mint)'];
+            div.style.borderLeftColor = colors[index % colors.length];
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div class="schedule-time">${displayTime}</div>
+                        <div class="schedule-task">${item.task}</div>
+                    </div>
+                    <button onclick="removeRoutine(${index})" style="border:none; background:none; cursor:pointer; font-size: 0.8rem; opacity: 0.3;">❌</button>
+                </div>
+            `;
+            scheduleList.appendChild(div);
+        });
+    }
+
+    function addRoutine() {
+        const timeInput = document.getElementById('routineTime');
+        const taskInput = document.getElementById('routineTask');
+        if (!timeInput.value || !taskInput.value.trim()) return;
+        const routines = loadRoutines();
+        routines.push({ time: timeInput.value, task: taskInput.value.trim() });
+        localStorage.setItem('focusBuddyRoutines', JSON.stringify(routines));
+        taskInput.value = '';
+        renderSchedule();
+    }
+
+    function removeRoutine(index) {
+        const routines = loadRoutines().sort((a, b) => a.time.localeCompare(b.time));
+        routines.splice(index, 1);
+        localStorage.setItem('focusBuddyRoutines', JSON.stringify(routines));
+        renderSchedule();
+    }
+
+    /* ── Calendar ── */
+    function generateCalendar() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const today = now.getDate();
+
+        const monthNames = currentLang === 'th'
+            ? ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"]
+            : ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+        document.getElementById('monthYear').textContent = `${monthNames[month]} ${year}`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const calendarEl = document.getElementById('calendar');
+        calendarEl.innerHTML = '';
+
+        ['S','M','T','W','T','F','S'].forEach(label => {
+            const div = document.createElement('div');
+            div.className = 'calendar-day calendar-header';
+            div.textContent = label;
+            calendarEl.appendChild(div);
+        });
+
+        for (let i = 0; i < firstDay; i++) calendarEl.appendChild(document.createElement('div'));
+
+        const stickerData = JSON.parse(localStorage.getItem('calendarStickers') || '{}');
+        for (let day = 1; day <= daysInMonth; day++) {
+            const div = document.createElement('div');
+            div.className = 'calendar-day';
+            if (day === today) div.classList.add('today');
+            div.textContent = day;
+            div.onclick = () => handleDayClick(year, month, day);
+            const dateKey = `sticker_${year}_${month}_${day}`;
+            if (stickerData[dateKey]) {
+                const stickerSpan = document.createElement('span');
+                stickerSpan.className = 'calendar-sticker';
+                stickerSpan.textContent = stickerData[dateKey];
+                div.appendChild(stickerSpan);
+            }
+            calendarEl.appendChild(div);
+        }
+    }
+
+    /* ── Init ── */
+    window.onload = () => {
+        generateCalendar();
+        updateHistoryDisplay();
+        updateUIForLanguage();
+        initPalette();
+        updateMoodDisplay();
+    };
+</script>
+</body>
+</html>
